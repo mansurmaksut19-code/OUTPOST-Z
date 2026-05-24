@@ -1,5 +1,4 @@
-import { useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useRef, useEffect } from 'react'
 import { enemyRegistry } from '../../game/enemyRegistry'
 
 const SIZE   = 140   // px
@@ -9,7 +8,14 @@ const SCALE  = SIZE / (RANGE * 2)
 export function Minimap({ playerRef }) {
   const canvasRef = useRef()
 
-  useFrame(() => {
+  useEffect(() => {
+    let rafId
+    const loop = () => { draw(); rafId = requestAnimationFrame(loop) }
+    rafId = requestAnimationFrame(loop)
+    return () => cancelAnimationFrame(rafId)
+  }, [])
+
+  function draw() {
     const canvas = canvasRef.current
     if (!canvas || !playerRef?.current) return
     const ctx = canvas.getContext('2d')
@@ -68,7 +74,7 @@ export function Minimap({ playerRef }) {
     ctx.strokeStyle = 'rgba(0,255,200,0.35)'
     ctx.lineWidth = 1.5
     ctx.beginPath(); ctx.arc(cx, cy, SIZE / 2 - 1, 0, Math.PI * 2); ctx.stroke()
-  })
+  }
 
   return (
     <div style={{

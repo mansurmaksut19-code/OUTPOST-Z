@@ -1,5 +1,4 @@
-import { useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useRef, useEffect } from 'react'
 import { useGameStore } from '../../store/useGameStore'
 import { playerStamina } from '../game/Player'
 
@@ -33,20 +32,27 @@ export function HealthBar() {
   const hpColor   = hp > 60 ? '#22c55e' : hp > 30 ? '#f59e0b' : '#ef4444'
   const ammoColor = ammo > 20 ? '#38bdf8' : ammo > 5 ? '#f59e0b' : '#ef4444'
 
-  // Stamina — direct DOM update, zero re-renders
+  // Stamina — direct DOM update via rAF (useFrame not allowed outside Canvas)
   const staminaFillRef  = useRef()
   const staminaLabelRef = useRef()
-  useFrame(() => {
-    if (!staminaFillRef.current) return
-    const pct = playerStamina.value
-    const ex  = playerStamina.exhausted
-    const col = ex ? '#ff4400' : pct > 50 ? '#f59e0b' : '#ffcc00'
-    staminaFillRef.current.style.width    = pct + '%'
-    staminaFillRef.current.style.background = col
-    staminaFillRef.current.style.boxShadow  = `0 0 8px ${col}`
-    if (staminaLabelRef.current)
-      staminaLabelRef.current.textContent = ex ? 'EXHAUSTED' : `${Math.round(pct)}%`
-  })
+  useEffect(() => {
+    let rafId
+    const tick = () => {
+      if (staminaFillRef.current) {
+        const pct = playerStamina.value
+        const ex  = playerStamina.exhausted
+        const col = ex ? '#ff4400' : pct > 50 ? '#f59e0b' : '#ffcc00'
+        staminaFillRef.current.style.width      = pct + '%'
+        staminaFillRef.current.style.background = col
+        staminaFillRef.current.style.boxShadow  = `0 0 8px ${col}`
+        if (staminaLabelRef.current)
+          staminaLabelRef.current.textContent = ex ? 'EXHAUSTED' : `${Math.round(pct)}%`
+      }
+      rafId = requestAnimationFrame(tick)
+    }
+    rafId = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(rafId)
+  }, [])
 
   return (
     <div style={s.wrap}>

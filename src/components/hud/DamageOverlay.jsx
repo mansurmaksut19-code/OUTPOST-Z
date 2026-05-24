@@ -1,5 +1,4 @@
-import { useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useRef, useEffect } from 'react'
 import { effects } from '../../game/gameEffects'
 
 export function DamageOverlay() {
@@ -7,7 +6,14 @@ export function DamageOverlay() {
   const reloadRef = useRef()
   const reloadBarRef = useRef()
 
-  useFrame(() => {
+  useEffect(() => {
+    let rafId
+    const tick = () => { update(); rafId = requestAnimationFrame(tick) }
+    rafId = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(rafId)
+  }, [])
+
+  function update() {
     // Hit flash — red vignette
     if (divRef.current) {
       if (effects.hitFlash > 0.01) {
@@ -31,7 +37,7 @@ export function DamageOverlay() {
         reloadRef.current.style.display = 'none'
       }
     }
-  })
+  }
 
   return (
     <>

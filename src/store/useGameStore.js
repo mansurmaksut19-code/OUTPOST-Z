@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { effects } from '../game/gameEffects'
 
 const EMPTY_INVENTORY = Array(7).fill(null)
 
@@ -65,8 +66,7 @@ export const useGameStore = create((set, get) => ({
   takeDamage: (amount) => set((s) => {
     const newHP = Math.max(0, s.playerHP - amount)
     if (newHP === 0) setTimeout(() => get().endGame(), 500)
-    // Trigger hit flash + reset streak via gameEffects
-    import('../game/gameEffects.js').then(({ effects }) => { effects.hitFlash = 0.7 })
+    effects.hitFlash = 0.7
     return { playerHP: newHP, killStreak: 0 }
   }),
 
