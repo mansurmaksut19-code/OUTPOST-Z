@@ -187,8 +187,6 @@ export function Player({ playerRef }) {
       return
     }
 
-    if (store.ammo <= 0) { playEmpty(); return }
-    store.spendAmmo(1)
     playShoot()
     effects.shake       = 0.045
     effects.muzzleFlash = true
@@ -306,8 +304,8 @@ export function Player({ playerRef }) {
     let moveX = 0, moveZ = 0
     if (KeyW) { moveX -= _forward.x; moveZ -= _forward.z }
     if (KeyS) { moveX += _forward.x; moveZ += _forward.z }
-    if (KeyD) { moveX -= _right.x;   moveZ -= _right.z }
-    if (KeyA) { moveX += _right.x;   moveZ += _right.z }
+    if (KeyD) { moveX += _right.x;   moveZ += _right.z }
+    if (KeyA) { moveX -= _right.x;   moveZ -= _right.z }
 
     const len = Math.sqrt(moveX * moveX + moveZ * moveZ)
     if (len > 0) { moveX = (moveX / len) * speed; moveZ = (moveZ / len) * speed }
